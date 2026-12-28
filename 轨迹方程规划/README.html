@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>轨迹方程规划与齿轮五杆综合说明｜GCE Figure-8 Polisher</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --sub: #f8fafc;
+    --fg: #18202c;
+    --muted: #526074;
+    --border: #dfe5ef;
+    --blue: #2563eb;
+    --orange: #ea580c;
+    --green: #059669;
+    --purple: #7c3aed;
+    --pink: #db2777;
+    --red: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: var(--bg); color: var(--fg); line-height: 1.75; font-size: 15px;
+  }
+  html { scroll-behavior: smooth; }
+  .layout {
+    max-width: 1140px; margin: 0 auto; padding: 24px 18px 64px;
+    display: flex; align-items: flex-start; gap: 22px;
+  }
+  .side-nav {
+    position: sticky; top: 24px; width: 162px; flex-shrink: 0;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .side-nav a {
+    display: flex; align-items: center; gap: 7px;
+    text-decoration: none; font-size: 12.5px; font-weight: 500; color: var(--muted);
+    background: var(--card); border: 1px solid var(--border);
+    padding: 7px 10px; border-radius: 9px; line-height: 1.3;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .side-nav a:hover { background: #eff6ff; color: #1e3a8a; border-color: #bfdbfe; }
+  .side-nav a.active { background: #eff6ff; color: var(--blue); border-color: #93c5fd; font-weight: 600; }
+  .side-nav .idx {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 5px; font-size: 11px; font-weight: 700;
+    background: #f1f5f9; color: #475569; flex-shrink: 0;
+  }
+  .side-nav a.active .idx { background: var(--blue); color: #ffffff; }
+  .page { flex: 1; min-width: 0; max-width: 940px; }
+  @media (max-width: 980px) {
+    .layout { gap: 10px; padding: 14px 10px 48px; }
+    .side-nav { width: 38px; top: 14px; }
+    .side-nav a { justify-content: center; padding: 6px 0; }
+    .side-nav .lbl-txt { display: none; }
+  }
+  .sym-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 8px 12px; margin: 10px 0 14px;
+  }
+  .sym-item {
+    display: flex; align-items: baseline; gap: 8px;
+    background: var(--sub); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 10px; font-size: 13.5px; color: #334155;
+  }
+  .sym-k {
+    font-family: Georgia, Cambria, "Times New Roman", serif; font-weight: 700;
+    min-width: 30px; flex-shrink: 0; color: #0f172a;
+  }
+  h2 { font-size: 20px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  h3 { font-size: 16px; margin: 18px 0 8px; color: #0f172a; }
+  p { margin: 8px 0; color: #334155; }
+  .sec {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px 26px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(15,23,42,0.03);
+    scroll-margin-top: 20px;
+  }
+  .eq {
+    font-family: Georgia, Cambria, "Times New Roman", serif; font-size: 16px;
+    background: var(--sub); border: 1px solid var(--border); border-left: 4px solid var(--blue);
+    border-radius: 8px; padding: 11px 16px; margin: 12px 0; overflow-x: auto; color: #0f172a;
+  }
+  .math { font-family: Georgia, Cambria, "Times New Roman", serif; color: #0f172a; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; color: #0f172a; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; line-height: 1.15; font-size: 0.92em; }
+  .frac .num { border-bottom: 1px solid currentColor; padding: 0 4px 1px; }
+  .frac .den { padding: 1px 4px 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0; }
+  @media (max-width: 780px) { .grid2 { grid-template-columns: 1fr; } }
+  .fig {
+    background: var(--sub); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; margin: 12px 0;
+  }
+  .fig canvas { display: block; width: 100%; height: auto; background: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0; }
+  .fig-cap { font-size: 12px; color: var(--muted); margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .ctrl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12px; color: #334155; margin-bottom: 8px; }
+  input[type="range"] { accent-color: var(--blue); vertical-align: middle; }
+  button {
+    cursor: pointer; border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b;
+    padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 600;
+  }
+  button:hover { background: #f1f5f9; }
+  button.primary, button.active { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+  .callout {
+    border-radius: 10px; padding: 12px 15px; margin: 12px 0; font-size: 13.5px;
+    background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d;
+  }
+  .callout.warn { background: #fff7ed; border-color: #fed7aa; color: #7c2d12; }
+  .callout.info { background: #eff6ff; border-color: #bfdbfe; color: #1e3a8a; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+  th { background: #f1f5f9; font-weight: 600; color: #0f172a; }
+  td.num, th.num { text-align: right; font-family: ui-monospace, Consolas, monospace; }
+  .mat { display: inline-grid; grid-template-columns: auto auto; gap: 2px 12px; vertical-align: middle; border-left: 1.5px solid #0f172a; border-right: 1.5px solid #0f172a; padding: 2px 8px; border-radius: 4px; margin: 0 3px; }
+  .vec { display: inline-grid; grid-template-columns: auto; gap: 2px; vertical-align: middle; border-left: 1.5px solid #0f172a; border-right: 1.5px solid #0f172a; padding: 2px 7px; border-radius: 4px; margin: 0 3px; text-align: center; }
+  footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="side-nav" aria-label="章节跳转">
+    <a href="#sec-curves" title="1. 两种候选 8 字方程"><span class="idx">1</span><span class="lbl-txt">候选 8 字方程</span></a>
+    <a href="#sec-idea" title="2. 两种候选机械结构"><span class="idx">2</span><span class="lbl-txt">候选机械结构</span></a>
+    <a href="#sec-frame" title="3. 建系与点位表"><span class="idx">3</span><span class="lbl-txt">建系与点位表</span></a>
+    <a href="#sec-vec" title="4. 向量分解求 OF"><span class="idx">4</span><span class="lbl-txt">向量分解求 OF</span></a>
+    <a href="#sec-11params" title="5. 11 参数展开全式"><span class="idx">5</span><span class="lbl-txt">11 参数展开</span></a>
+    <a href="#sec-rms" title="6. Symmetric Chamfer RMS"><span class="idx">6</span><span class="lbl-txt">Chamfer RMS</span></a>
+    <a href="#sec-tradeoff" title="7. 死点与 R50 取舍"><span class="idx">7</span><span class="lbl-txt">死点与 R50 取舍</span></a>
+  </nav>
+
+  <main class="page">
+
+  <!-- SECTION 1: TWO CANDIDATE CURVES -->
+  <section id="sec-curves" class="sec">
+    <h2>1. 两种候选 8 字轨迹方程对比</h2>
+    <p>用于玻碳电极（GCE）打磨的轨迹，经验上需要用到 <strong>8 字形轨迹</strong>。我挑了两种经典的平面 8 字曲线对比：<strong>利萨茹（Lissajous / Gerono）曲线</strong>和 <strong>Booth 双纽线</strong>。</p>
+
+    <div class="grid2">
+      <!-- Lissajous -->
+      <div class="fig">
+        <div class="ctrl-bar">
+          <strong>① 利萨茹曲线（Lissajous）</strong>
+          <label style="margin-left:auto">幅值比 k = <span id="v-k" class="mono">0.55</span>
+            <input id="sl-k" type="range" min="0.25" max="1.00" step="0.05" value="0.55" style="width:110px" />
+          </label>
+        </div>
+        <div class="eq" style="margin:6px 0 8px;padding:7px 12px;font-size:15px">x = sin θ，　y = k · sin 2θ</div>
+        <canvas id="cv-liss" width="420" height="270"></canvas>
+        <div class="fig-cap">
+          <span>k = 1.0 时为标准 Gerono 8 字（单瓣瘦高）；调小 k ≈ 0.55 可压扁比例，但腰部交叉角仍偏尖、外瓣弧度不够饱满。</span>
+        </div>
+      </div>
+
+      <!-- Booth -->
+      <div class="fig">
+        <div class="ctrl-bar">
+          <strong>② Booth 双纽线（本项目首选）</strong>
+          <label style="margin-left:auto">圆润度 c = <span id="v-c" class="mono">0.85</span>
+            <input id="sl-c" type="range" min="0.20" max="1.00" step="0.01" value="0.85" style="width:110px" />
+          </label>
+        </div>
+        <div class="eq" style="margin:6px 0 8px;padding:7px 12px;font-size:15px;border-left-color:var(--green)">(x² + y²)² + <span class="frac"><span class="num">y²</span><span class="den">c</span></span> = x² + y²</div>
+        <canvas id="cv-booth" width="420" height="270"></canvas>
+        <div class="fig-cap">
+          <span>c 越接近 1 两瓣越圆润（c = 1 退化为两相切圆）；取 <strong>c = 0.85</strong> 时既保留顺滑的中心交叉，又拥有接近圆盘的饱满两瓣。</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout info">
+      Booth 双纽线的极坐标形式参数方程是：<span class="math"><strong>x(ψ) = ±A cos ψ √(1 − c sin²ψ)</strong>，<strong>y(ψ) = A√c · sin ψ cos ψ</strong></span>（<span class="math">ψ ∈ [−π/2, π/2]</span>，<span class="math">A</span> 为物理半宽）。
+    </div>
+  </section>
+
+  <!-- SECTION 2: TWO MECHANISMS -->
+  <section id="sec-idea" class="sec">
+    <h2>2. 两种候选机械结构</h2>
+    <p>对应上述两种曲线，候选的纯机械实现方案有两种：</p>
+    <ul>
+      <li><strong>① 齿轮双偏心轮机构（对应利萨茹曲线）</strong>：结构简单，靠 1:2 齿轮带两个偏心销配正交滑槽直接合成正弦运动。</li>
+      <li><strong>② 齿轮五杆机构（对应 Booth 双纽线）</strong>：全转动副（铰链），通过数值方法（<strong>Symmetric Chamfer RMS</strong>）优化连杆参数逼近 Booth 曲线，从而约束出整套机构尺寸。</li>
+    </ul>
+    <p>
+      我先选了<strong>第二种（齿轮五杆）</strong>完成实物原型，打算等后面自制的电化学工作站电路板和 <strong>AD5941</strong> 到货后，实测玻碳电极铁氰化钾 CV 的 <span class="math">ΔE<sub>p</sub></span> 验收抛光效果，再看实测表现决定是否补做第一种做对照。
+    </p>
+
+    <h3>先把齿轮五杆看成一个“黑盒函数”</h3>
+    <p>在展开细节推导前，不妨把最终承载麂皮盘的输出点 <span class="math">F</span> 简单地理解成一个包含 11 个结构/位姿参数和 1 个输入转角 <span class="math">θ</span> 的函数：</p>
+    <div class="eq">
+      F<sub>world</sub>(a, r₂, L₁, L₂, u, v, φ₀, s, α, t<sub>x</sub>, t<sub>y</sub> ; θ) ∈ ℝ²
+    </div>
+    <p>
+      固定一组 11 个设计变量 <span class="math"><strong>x</strong> = [a, r₂, L₁, L₂, u, v, φ₀, s, α, t<sub>x</sub>, t<sub>y</sub>]</span>，让输入角 <span class="math">θ</span> 从 <span class="math">0°</span> 遍历到 <span class="math">360°</span>，就会得到由这 11 个参数唯一确定的一条轨迹的采样<strong>点集（点云）</strong>：
+      <span class="math">𝒫(<strong>x</strong>) = { p₁, p₂, …, p<sub>M</sub> }</span>。
+      用这个点集与目标 Booth 点云 <span class="math">𝒬</span> 计算误差并最小化，就能反推出我们需要的整套连杆尺寸。
+    </p>
+  </section>
+
+  <!-- SECTION 3: COORDINATE FRAME & NAMING -->
+  <section id="sec-frame" class="sec">
+    <h2>3. 五杆机构的建系说明与坐标点命名</h2>
+    <div class="sym-grid">
+      <div class="sym-item"><span class="sym-k" style="color:var(--blue)">O₁</span><span>齿轮 1 中心（输入轴，坐标 (−a, 0)）</span></div>
+      <div class="sym-item"><span class="sym-k" style="color:var(--orange)">O₂</span><span>齿轮 2 中心（输出轴，坐标 (+a, 0)）</span></div>
+      <div class="sym-item"><span class="sym-k" style="color:var(--blue)">A</span><span>连杆 1（输入曲柄）端点，|O₁A| = r₁ = 1</span></div>
+      <div class="sym-item"><span class="sym-k" style="color:var(--orange)">B</span><span>连杆 2（输出曲柄）端点，|O₂B| = r₂</span></div>
+      <div class="sym-item"><span class="sym-k" style="color:var(--purple)">D</span><span>连杆 AD、BD 的铰接点（|AD| = L₁，|BD| = L₂）</span></div>
+      <div class="sym-item"><span class="sym-k" style="color:var(--pink)">F</span><span>输出描迹点（三元杆 △ADF 顶点，装麂皮盘）</span></div>
+      <div class="sym-item"><span class="sym-k" style="color:#0284c7">P</span><span>点 D 在底边 AB 所在直线上的垂足</span></div>
+      <div class="sym-item"><span class="sym-k">a</span><span>两齿轮中心距的一半（|O₁O₂| = 2a）</span></div>
+      <div class="sym-item"><span class="sym-k">e</span><span>线段 AB 的长度（|AB|）</span></div>
+      <div class="sym-item"><span class="sym-k" style="color:#0284c7">ℓ</span><span>线段 AP 的有向长度</span></div>
+      <div class="sym-item"><span class="sym-k" style="color:var(--purple)">h</span><span>连杆 AD、BD 构成的 △ABD 底边 AB 的高（|PD|）</span></div>
+      <div class="sym-item"><span class="sym-k" style="color:var(--green)">u, v</span><span>点 F 沿向量 AD 及其法向 (AD)⊥ 的比例坐标</span></div>
+    </div>
+
+    <div class="fig">
+      <div class="ctrl-bar">
+        <strong>交互建系与向量分解图（R50 真实参数）</strong>
+        <label>输入角 θ = <span id="v-th" class="mono">155°</span>
+          <input id="sl-th" type="range" min="0" max="360" step="1" value="155" style="width:150px" />
+        </label>
+        <button id="btn-play" class="primary">播放 / 暂停</button>
+        <label style="margin-left:auto;cursor:pointer"><input id="ck-circles" type="checkbox" checked /> 显示两圆求交 (e, ℓ, h)</label>
+        <label style="cursor:pointer"><input id="ck-uv" type="checkbox" checked /> 显示向量 u·AD 与 v·(AD)⊥</label>
+      </div>
+      <canvas id="cv-kin" width="840" height="470"></canvas>
+      <div class="fig-cap">
+        <span id="kin-status" class="mono"></span>
+        <span>蓝/橙虚线圆交点确定铰链 D；绿/紫直角箭头即三元杆上的 u·AD 与 v·(AD)⊥。</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: VECTOR DECOMPOSITION OF OF -->
+  <section id="sec-vec" class="sec">
+    <h2>4. 通过向量分解求输出点 <span class="math">OF</span></h2>
+    <p>
+      因为三元杆 <span class="math">△ADF</span> 是一块刚体，只要边 <span class="math">AD</span> 的两个端点位置确定，描迹点 <span class="math">F</span> 的位置就完全锁定。
+      我们以 <span class="math">A</span> 为起点、以向量 <span class="math">AD = OD − OA</span> 为局部主轴，引入逆时针旋转 <span class="math">90°</span> 的垂直算子 <span class="math">(x, y)<sup>⊥</sup> = (−y, x)</span>，用两个无量纲局部坐标 <span class="math">(u, v)</span> 表示 <span class="math">F</span>：
+    </p>
+    <div class="eq">
+      OF<sub>raw</sub> = OA + u · AD + v · (AD)<sup>⊥</sup>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted)">
+      注：由于 <span class="math">AD = −DA</span>，若以 <span class="math">OD</span> 为起点等价写作 <span class="math">OF<sub>raw</sub> = OD + (u − 1) AD + v (AD)<sup>⊥</sup> = OD + (1 − u) DA − v (DA)<sup>⊥</sup></span>；从 <span class="math">OA</span> 出发直接写 <span class="math">OA + u·AD + v·(AD)<sup>⊥</sup></span> 最不容易弄错正负号。
+    </p>
+    <ul>
+      <li><strong>沿杆分量 <span class="math">u · AD</span></strong>：从 <span class="math">A</span> 出发沿着 <span class="math">A → D</span> 方向走 <span class="math">u</span> 倍杆长（R50 中 <span class="math">u ≈ +0.781</span>，靠近 <span class="math">D</span> 端）；</li>
+      <li><strong>垂杆分量 <span class="math">v · (AD)<sup>⊥</sup></span></strong>：再垂直于 <span class="math">AD</span> 向左转 <span class="math">90°</span> 走 <span class="math">v</span> 倍杆长（R50 中 <span class="math">v ≈ −0.423</span>，负号表示向右拐）。</li>
+    </ul>
+  </section>
+
+  <!-- SECTION 5: EXPRESS EVERYTHING IN 11 PARAMS -->
+  <section id="sec-11params" class="sec">
+    <h2>5. 用 11 个参数把 <span class="math">OA</span>、<span class="math">AD</span>、<span class="math">(AD)<sup>⊥</sup></span> 与世界坐标完整写出</h2>
+
+    <h3>第 ① 步：写出两曲柄端点 <span class="math">OA</span> 与 <span class="math">OB</span>（用到 <span class="math">a, r₂, φ₀</span>）</h3>
+    <div class="eq">
+      OA(θ) = <span class="vec"><span>−a + cos θ</span><span>sin θ</span></span>，　　
+      OB(θ) = <span class="vec"><span>a + r₂ cos(2θ + φ₀)</span><span>r₂ sin(2θ + φ₀)</span></span>
+    </div>
+
+    <h3>第 ② 步：两圆求交点算出 <span class="math">OD</span> 与 <span class="math">AD</span>、<span class="math">(AD)<sup>⊥</sup></span>（用到 <span class="math">L₁, L₂</span>）</h3>
+    <p>点 <span class="math">D</span> 同时满足 <span class="math">|AD| = L₁</span> 和 <span class="math">|BD| = L₂</span>。记弦向量 <span class="math"><strong>e</strong> = OB − OA = (e<sub>x</sub>, e<sub>y</sub>)</span>，弦长 <span class="math">e = √(e<sub>x</sub>² + e<sub>y</sub>²)</span>。在 <span class="math">△ABD</span> 中由勾股定理（等价于余弦定理）求出垂足投影 <span class="math">ℓ</span> 与垂高 <span class="math">h</span>：</p>
+    <div class="eq">
+      ℓ = <span class="frac"><span class="num">L₁² − L₂² + e²</span><span class="den">2e</span></span>，　　
+      h = √(L₁² − ℓ²)
+    </div>
+    <p>于是直接得到从 <span class="math">A</span> 指向 <span class="math">D</span> 的向量 <span class="math">AD</span> 及其逆时针 <span class="math">90°</span> 垂直向量 <span class="math">(AD)<sup>⊥</sup></span>（选取“+h”装配分支）：</p>
+    <div class="eq">
+      AD(θ) = <span class="frac"><span class="num">ℓ</span><span class="den">e</span></span><span class="vec"><span>e<sub>x</sub></span><span>e<sub>y</sub></span></span> + <span class="frac"><span class="num">h</span><span class="den">e</span></span><span class="vec"><span>−e<sub>y</sub></span><span>e<sub>x</sub></span></span> = <span class="vec"><span>AD<sub>x</sub></span><span>AD<sub>y</sub></span></span>，　　
+      (AD)<sup>⊥</sup> = <span class="vec"><span>−AD<sub>y</sub></span><span>AD<sub>x</sub></span></span>
+    </div>
+
+    <h3>第 ③ 步：代入 <span class="math">u, v</span> 得到 <span class="math">raw</span> 坐标下的 <span class="math">OF<sub>raw</sub></span>（前 7 个纯形状参数全部到齐）</h3>
+    <div class="eq">
+      OF<sub>raw</sub>(θ) = <span class="vec"><span>A<sub>x</sub> + u · AD<sub>x</sub> − v · AD<sub>y</sub></span><span>A<sub>y</sub> + u · AD<sub>y</sub> + v · AD<sub>x</sub></span></span>
+    </div>
+
+    <h3>第 ④ 步：相似变换映射到世界坐标 <span class="math">F<sub>world</sub></span>（补齐后 4 个参数 <span class="math">s, α, t<sub>x</sub>, t<sub>y</sub></span>）</h3>
+    <p><span class="mono">raw</span> 坐标系里画出来的 8 字位置歪斜、尺寸也不等于目标半宽 <span class="math">A</span>（R50 为 <span class="math">30 mm</span>，R50-Lite 缩半为 <span class="math">15 mm</span>）。用<strong>相似变换（旋转 <span class="math">α</span> + 等比缩放 <span class="math">S = A·s</span> + 平移 <span class="math">T = A(t<sub>x</sub>, t<sub>y</sub>)</span>）</strong>把整台机构连同 8 字一起搬正到固定电极轴 <span class="math">(0, 0)</span>：</p>
+    <div class="eq">
+      F<sub>world</sub>(θ) = A · <span class="vec"><span>t<sub>x</sub></span><span>t<sub>y</sub></span></span> + (A · s) <span class="mat"><span>cos α</span><span>−sin α</span><span>sin α</span><span>cos α</span></span> OF<sub>raw</sub>(θ)
+    </div>
+    <p style="font-size:13.5px;color:var(--muted)">
+      注：由于旋转平移同时作用在 <span class="math">O₁、O₂</span> 上，这就是实物底板上 36T 与 18T 两个齿轮呈倾斜排布（<span class="math">α = 144.56°</span>）而不是水平并排的数学原因。
+    </p>
+
+    <table>
+      <thead><tr><th>分组</th><th>参数符号</th><th>个数</th><th>职责说明</th></tr></thead>
+      <tbody>
+        <tr><td>机构骨架与相位</td><td class="mono">a, r₂, L₁, L₂, u, v, φ₀</td><td class="num">7</td><td>唯一决定 8 字的<strong>纯几何形状</strong>与传动角好坏（<span class="math">r₁ = 1</span> 已归一化）</td></tr>
+        <tr><td>相似变换对齐</td><td class="mono">s, α, t<sub>x</sub>, t<sub>y</sub></td><td class="num">4</td><td>把画出的 8 字等比缩放、旋转掰水平、平移对齐原点 <span class="math">(0,0)</span></td></tr>
+        <tr><td>内部扫描角</td><td class="mono">θ ∈ [0, 2π)</td><td class="num">—</td><td>不在 11 维优化变量中；每次评估在内部遍历一圈生成点集 <span class="math">𝒫(<strong>x</strong>)</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 6: SYMMETRIC CHAMFER RMS -->
+  <section id="sec-rms" class="sec">
+    <h2>6. 误差评估：Symmetric Chamfer RMS（双向对称点云均方根误差）</h2>
+    <p>
+      连杆按输入角 <span class="math">θ</span> 走线和目标 Booth 按参数 <span class="math">ψ</span> 走线的<strong>速度分布不同</strong>，不能直接拿相同下标的点相减；而且只算单向误差会导致优化器把机构缩成原点附近一个微小圆圈来“作弊”（每点离目标都很近，但根本没画完 8 字）。
+    </p>
+    <p>因此采用<strong>双向对称 Chamfer RMS</strong> 同时约束“不画歪”和“要画全”：</p>
+    <div class="eq">
+      RMS<sub>Chamfer</sub>(<strong>x</strong>) = √<span style="border-top:1px solid #0f172a;padding-top:2px">
+        <span class="frac"><span class="num">1</span><span class="den">2</span></span>
+        <Big>(</Big>
+        <span class="frac"><span class="num">1</span><span class="den">|𝒫|</span></span>∑<sub>p∈𝒫</sub> min<sub>q∈𝒬</sub> ‖p − q‖²
+        +
+        <span class="frac"><span class="num">1</span><span class="den">|𝒬|</span></span>∑<sub>q∈𝒬</sub> min<sub>p∈𝒫</sub> ‖q − p‖²
+        <Big>)</Big>
+      </span>
+    </div>
+    <ul>
+      <li><strong>前向项（𝒫 → 𝒬）</strong>：机械轨迹上每个点离目标 Booth 最近的距离平方均值——确保轨迹不跑出目标线外；</li>
+      <li><strong>反向项（𝒬 → 𝒫）</strong>：目标 Booth 上每个点离机械轨迹最近的距离平方均值——确保目标 8 字的每一段都被机械曲线完整覆盖；</li>
+      <li><strong>寻优器</strong>：由于目标函数非凸且嵌套开方与最近邻查找，直接采用无导数的 <strong>Nelder–Mead（单纯形法）</strong> 多初值搜索最优 11 维向量 <span class="math"><strong>x</strong></span>。</li>
+    </ul>
+  </section>
+
+  <!-- SECTION 7: HIGH ACCURACY VS R50 TRADEOFF -->
+  <section id="sec-tradeoff" class="sec">
+    <h2>7. 高精度解的不可行性与 R50 稳健取舍</h2>
+    <div class="callout warn">
+      <strong>只最小化 RMS 会踩大坑：</strong>
+      早期高精度解（09 版）在纸面上极其漂亮——缩放到 R50-Lite（<span class="math">A = 15 mm</span>）后 RMS 仅 <strong>0.04 mm</strong>，但在 <span class="math">θ ≈ 0°</span> 附近，浮动三角形 <span class="math">△ABD</span> 被压扁到了 <strong>0.050°</strong>（两杆几乎折叠/拉直成一条直线，推力全变成轴向死顶，实物必卡死！）。
+    </div>
+
+    <p>
+      为此，我们在目标函数中加入了<strong>全周最小有效传动角罚函数</strong>：在每个角度用余弦定理算出 <span class="math">△ABD</span> 的三个内角 <span class="math">∠A, ∠B, ∠D</span>，定义有效内角 <span class="math">eff<sub>i</sub> = min(∠<sub>i</sub>, 180° − ∠<sub>i</sub>)</span>（理论极限为等边三角形的 <strong>60°</strong>），并惩罚所有低于目标下界 <span class="math">μ<sub>target</sub> = 50°</span> 的点：
+    </p>
+    <div class="eq" style="border-left-color:var(--orange)">
+      ℒ(<strong>x</strong>) = RMS<sub>Chamfer</sub>(<strong>x</strong>) + w · mean<sub>θ, i∈{A,B,D}</sub> <Big>(</Big> max(0, μ<sub>target</sub> − eff<sub>i</sub>(θ))² <Big>)</Big>
+    </div>
+
+    <div class="fig">
+      <div class="ctrl-bar">
+        <strong>交互对比：09 旧高精度解（死点） vs R50 稳健解（实机方案）</strong>
+        <button id="btn-old" class="active">看 09 旧解 (0.05° 死点)</button>
+        <button id="btn-r50">看 R50 稳健解 (49.99°)</button>
+        <button id="btn-dead">跳到最危险角</button>
+        <button id="btn-play2" class="primary">播放 / 暂停</button>
+        <label style="margin-left:auto">θ = <span id="v-th2" class="mono">0°</span>
+          <input id="sl-th2" type="range" min="0" max="360" step="0.5" value="0" style="width:120px" />
+        </label>
+      </div>
+      <div class="grid2" style="margin:0">
+        <canvas id="cv-cmp-tri" width="420" height="300"></canvas>
+        <canvas id="cv-cmp-path" width="420" height="300"></canvas>
+      </div>
+      <div class="fig-cap">
+        <span id="cmp-status" class="mono"></span>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>对比项（均按 R50-Lite 半宽 A = 15 mm）</th><th class="num">09 旧高精度解</th><th class="num">R50 稳健选用解</th><th>工程取舍解读</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>最小有效传动角 <span class="math">μ<sub>min</sub></span>（上限 60°）</td><td class="num" style="color:var(--red);font-weight:700">0.050°</td><td class="num" style="color:var(--green);font-weight:700">49.994°</td><td>全周三内角稳在 50°~80°，彻底消灭死点</td></tr>
+        <tr><td>对称 Chamfer RMS 误差</td><td class="num">≈ 0.042 mm</td><td class="num">0.645 mm</td><td>主动让步约 0.6 mm 精度，仍为光滑对称 8 字</td></tr>
+        <tr><td>半机架距 <span class="math">a</span> / 杆长 <span class="math">L₁, L₂</span>（raw）</td><td class="num">0.288 / 1.34</td><td class="num">3.080 / 5.54</td><td>拉大机架与连杆相对曲柄比例，是高传动角的几何根源</td></tr>
+        <tr><td>输出点位置 <span class="math">u</span> / 相位差 <span class="math">φ₀</span></td><td class="num">−0.021 / −0.03°</td><td class="num">+0.781 / 153.63°</td><td>在新骨架上重新组合，保持 Booth 8 字形态</td></tr>
+        <tr><td>实物可运行性</td><td class="num" style="color:var(--red)">不可运转</td><td class="num" style="color:var(--green)">丝滑运行 ✓</td><td>已通过 v38/v39 3D 打印整机实装验证</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>结论：</strong>对于玻碳电极抛光而言，<strong>丝滑不卡死、全周力传递均匀</strong>远比“亚毫米级严格贴合 Booth 方程”重要得多。R50 用 0.64 mm 的微小轮廓让步换来了接近理论极限的 50° 传动角，是当前桌面 3D 打印样机的最优平衡点。
+    </div>
+  </section>
+
+  <footer>GCE Figure-8 Polisher · 轨迹规划技术文档（纯本地离线交互版，可直接放进 GitHub Pages 展示）</footer>
+  </main>
+</div>
+
+<script>
+const R50 = {
+  name: 'R50 稳健解 (11版)',
+  a: 3.080098923086582, r1: 1.0, r2: 0.49909578998244053,
+  L1: 5.532702892462426, L2: 5.540485080284833,
+  u: 0.7805330584806545, v: -0.4227504577969349,
+  phi0: 2.6814072381537324,
+  s: 0.9474486360418559, alpha: 2.5230300801785073,
+  tx: 2.2233826425671084, ty: 1.0486677776079794,
+  A_mm: 15.0, deadDeg: 8.3
+};
+const OLD09 = {
+  name: '09 旧高精度解',
+  a: 0.2881252564929248, r1: 1.0, r2: 0.4401041910869266,
+  L1: 1.3477536104182526, L2: 1.3314594708636491,
+  u: -0.021291756179853304, v: -0.5057960762291986,
+  phi0: -0.0005335515145215408,
+  s: 0.8452721305695678, alpha: 3.1058640202036356,
+  tx: 0.16623806694326823, ty: -0.1480141717228405,
+  A_mm: 15.0, deadDeg: 0.0
+};
+
+function hi(cv, W, H) {
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+function solve(p, thRad) {
+  const O1 = [-p.a, 0], O2 = [p.a, 0];
+  const A = [-p.a + Math.cos(thRad), Math.sin(thRad)];
+  const th2 = 2 * thRad + p.phi0;
+  const B = [p.a + p.r2 * Math.cos(th2), p.r2 * Math.sin(th2)];
+  const ex = B[0] - A[0], ey = B[1] - A[1], e = Math.hypot(ex, ey);
+  const ell = (p.L1*p.L1 - p.L2*p.L2 + e*e) / (2 * e);
+  const h = Math.sqrt(Math.max(0, p.L1*p.L1 - ell*ell));
+  const ux = ex / e, uy = ey / e;
+  const P = [A[0] + ell * ux, A[1] + ell * uy];
+  const D = [P[0] - h * uy, P[1] + h * ux];
+  const adx = D[0] - A[0], ady = D[1] - A[1];
+  const Fa = [A[0] + p.u * adx, A[1] + p.u * ady];
+  const F = [Fa[0] - p.v * ady, Fa[1] + p.v * adx];
+  const cl = x => Math.max(-1, Math.min(1, x));
+  const angD = Math.acos(cl((p.L1*p.L1 + p.L2*p.L2 - e*e) / (2*p.L1*p.L2))) * 180 / Math.PI;
+  const angA = Math.acos(cl((p.L1*p.L1 + e*e - p.L2*p.L2) / (2*p.L1*e))) * 180 / Math.PI;
+  const angB = 180 - angA - angD;
+  const effMin = Math.min(angA, 180-angA, angB, 180-angB, angD, 180-angD);
+  const ca = Math.cos(p.alpha), sa = Math.sin(p.alpha);
+  const Fw = [p.A_mm * (p.tx + p.s * (ca*F[0] - sa*F[1])), p.A_mm * (p.ty + p.s * (sa*F[0] + ca*F[1]))];
+  return { O1, O2, A, B, P, D, Fa, F, Fw, e, ell, h, angA, angB, angD, effMin };
+}
+function boothPts(c, A = 1, n = 140) {
+  const pts = [];
+  for (const sgn of [1, -1]) for (let i = 0; i <= n; i++) {
+    const psi = -Math.PI/2 + Math.PI*i/n;
+    pts.push([sgn * A * Math.cos(psi) * Math.sqrt(Math.max(0, 1 - c*Math.sin(psi)**2)), A * Math.sqrt(c) * Math.sin(psi) * Math.cos(psi)]);
+  }
+  return pts;
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 2.5, hd = 8) {
+  ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  const a = Math.atan2(y2-y1, x2-x1);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hd*Math.cos(a-0.4), y2 - hd*Math.sin(a-0.4));
+  ctx.lineTo(x2 - hd*Math.cos(a+0.4), y2 - hd*Math.sin(a+0.4));
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function dot(ctx, x, y, r, fill, stroke) {
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fillStyle = fill; ctx.fill();
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); } ctx.restore();
+}
+function lbl(ctx, t, x, y, col, al = 'left', b = false) {
+  ctx.save(); ctx.font = `${b?'600 ':''}12px -apple-system,"Microsoft YaHei",sans-serif`;
+  ctx.fillStyle = col; ctx.textAlign = al; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y); ctx.restore();
+}
+
+// 1) Lissajous figure
+function drawLiss() {
+  const W = 420, H = 270, ctx = hi(document.getElementById('cv-liss'), W, H);
+  const k = parseFloat(document.getElementById('sl-k').value);
+  document.getElementById('v-k').textContent = k.toFixed(2);
+  ctx.clearRect(0, 0, W, H);
+  const cx = W/2, cy = H/2, sc = 115;
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(16, cy); ctx.lineTo(W-16, cy); ctx.moveTo(cx, 14); ctx.lineTo(cx, H-14); ctx.stroke();
+  // k=1.0 ghost
+  ctx.save(); ctx.strokeStyle = '#cbd5e1'; ctx.setLineDash([4,4]); ctx.lineWidth = 1.6;
+  ctx.beginPath(); for (let i=0;i<=200;i++){const t=2*Math.PI*i/200; const x=cx+Math.sin(t)*sc, y=cy-Math.sin(2*t)*sc; i?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.stroke(); ctx.restore();
+  // active k
+  ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 3;
+  ctx.beginPath(); for (let i=0;i<=200;i++){const t=2*Math.PI*i/200; const x=cx+Math.sin(t)*sc, y=cy-k*Math.sin(2*t)*sc; i?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.stroke();
+  lbl(ctx, '灰虚线: k=1.0 (Gerono)', 14, 18, '#94a3b8');
+  lbl(ctx, `蓝实线: k=${k.toFixed(2)}`, W-14, 18, '#2563eb', 'right', true);
+}
+
+// 2) Booth figure
+function drawBooth() {
+  const W = 420, H = 270, ctx = hi(document.getElementById('cv-booth'), W, H);
+  const c = parseFloat(document.getElementById('sl-c').value);
+  document.getElementById('v-c').textContent = c.toFixed(2);
+  ctx.clearRect(0, 0, W, H);
+  const cx = W/2, cy = H/2, sc = 165;
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(16, cy); ctx.lineTo(W-16, cy); ctx.moveTo(cx, 14); ctx.lineTo(cx, H-14); ctx.stroke();
+  // c=1 limit ghost
+  const p1 = boothPts(1.0, 1, 100);
+  ctx.save(); ctx.strokeStyle = '#cbd5e1'; ctx.setLineDash([4,4]); ctx.lineWidth = 1.6;
+  ctx.beginPath(); p1.forEach((p,i)=>i?ctx.lineTo(cx+p[0]*sc,cy-p[1]*sc):ctx.moveTo(cx+p[0]*sc,cy-p[1]*sc)); ctx.stroke(); ctx.restore();
+  // active c
+  const pc = boothPts(c, 1, 120);
+  ctx.strokeStyle = '#059669'; ctx.lineWidth = 3;
+  ctx.beginPath(); pc.forEach((p,i)=>i?ctx.lineTo(cx+p[0]*sc,cy-p[1]*sc):ctx.moveTo(cx+p[0]*sc,cy-p[1]*sc)); ctx.stroke();
+  lbl(ctx, '灰虚线: c=1.0 (相切双圆极限)', 14, 18, '#94a3b8');
+  lbl(ctx, `绿实线: Booth c=${c.toFixed(2)}`, W-14, 18, '#059669', 'right', true);
+}
+
+// 3) Interactive Kinematics figure
+let play1 = false;
+function drawKin() {
+  const W = 840, H = 470, ctx = hi(document.getElementById('cv-kin'), W, H);
+  const deg = parseFloat(document.getElementById('sl-th').value);
+  const showC = document.getElementById('ck-circles').checked;
+  const showUV = document.getElementById('ck-uv').checked;
+  document.getElementById('v-th').textContent = `${deg.toFixed(0)}°`;
+  ctx.clearRect(0, 0, W, H);
+  const sc = 46, ox = W * 0.50, oy = H * 0.76;
+  const toP = p => [ox + p[0]*sc, oy - p[1]*sc];
+  const k = solve(R50, deg * Math.PI / 180);
+  const pO1 = toP(k.O1), pO2 = toP(k.O2), pA = toP(k.A), pB = toP(k.B), pP = toP(k.P), pD = toP(k.D), pFa = toP(k.Fa), pF = toP(k.F);
+
+  // Axes
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(20, oy); ctx.lineTo(W-20, oy); ctx.moveTo(ox, 16); ctx.lineTo(ox, H-16); ctx.stroke();
+
+  // Full F_raw trace
+  ctx.strokeStyle = '#db2777'; ctx.lineWidth = 2.4; ctx.beginPath();
+  for (let i=0;i<=180;i++){const kk=solve(R50,2*Math.PI*i/180); const p=toP(kk.F); i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}
+  ctx.stroke();
+
+  // Crank orbit circles
+  ctx.save(); ctx.setLineDash([4,4]); ctx.lineWidth = 1.2;
+  ctx.strokeStyle = '#93c5fd'; ctx.beginPath(); ctx.arc(pO1[0],pO1[1],R50.r1*sc,0,Math.PI*2); ctx.stroke();
+  ctx.strokeStyle = '#fdba74'; ctx.beginPath(); ctx.arc(pO2[0],pO2[1],R50.r2*sc,0,Math.PI*2); ctx.stroke();
+  ctx.restore();
+
+  if (showC) {
+    ctx.save(); ctx.setLineDash([6,5]); ctx.lineWidth = 1.4;
+    ctx.strokeStyle = 'rgba(37,99,235,0.45)'; ctx.beginPath(); ctx.arc(pA[0],pA[1],R50.L1*sc,0,Math.PI*2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(234,88,12,0.45)'; ctx.beginPath(); ctx.arc(pB[0],pB[1],R50.L2*sc,0,Math.PI*2); ctx.stroke();
+    ctx.restore();
+    arrow(ctx, pA[0], pA[1], pB[0], pB[1], '#94a3b8', 1.8, 7);
+    arrow(ctx, pA[0], pA[1], pP[0], pP[1], '#0ea5e9', 2.4, 7);
+    arrow(ctx, pP[0], pP[1], pD[0], pD[1], '#7c3aed', 2.4, 7);
+    lbl(ctx, `ℓ=${k.ell.toFixed(2)}`, (pA[0]+pP[0])/2, (pA[1]+pP[1])/2+15, '#0284c7', 'center', true);
+    lbl(ctx, `h=${k.h.toFixed(2)}`, (pP[0]+pD[0])/2+14, (pP[1]+pD[1])/2, '#7c3aed', 'left', true);
+    dot(ctx, pP[0], pP[1], 4, '#0284c7', '#fff'); lbl(ctx, 'P', pP[0]+8, pP[1]+10, '#0284c7');
+  }
+
+  // Ground
+  ctx.save(); ctx.setLineDash([6,4]); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(pO1[0],pO1[1]); ctx.lineTo(pO2[0],pO2[1]); ctx.stroke(); ctx.restore();
+  lbl(ctx, '机架 O₁O₂ = 2a', ox, oy + 20, '#64748b', 'center');
+
+  // Ternary triangle
+  ctx.save(); ctx.fillStyle = 'rgba(5,150,105,0.14)'; ctx.strokeStyle = '#059669'; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(pA[0],pA[1]); ctx.lineTo(pD[0],pD[1]); ctx.lineTo(pF[0],pF[1]); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+
+  if (showUV) {
+    arrow(ctx, pA[0], pA[1], pFa[0], pFa[1], '#059669', 3, 9);
+    arrow(ctx, pFa[0], pFa[1], pF[0], pF[1], '#db2777', 3, 9);
+    lbl(ctx, 'u·AD', (pA[0]+pFa[0])/2-14, (pA[1]+pFa[1])/2-12, '#059669', 'right', true);
+    lbl(ctx, 'v·(AD)⊥', (pFa[0]+pF[0])/2+12, (pFa[1]+pF[1])/2, '#db2777', 'left', true);
+  }
+
+  // Cranks & BD
+  ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.strokeStyle = '#2563eb'; ctx.beginPath(); ctx.moveTo(pO1[0],pO1[1]); ctx.lineTo(pA[0],pA[1]); ctx.stroke();
+  ctx.strokeStyle = '#ea580c'; ctx.beginPath(); ctx.moveTo(pO2[0],pO2[1]); ctx.lineTo(pB[0],pB[1]); ctx.stroke();
+  ctx.lineWidth = 3; ctx.strokeStyle = '#7c3aed'; ctx.beginPath(); ctx.moveTo(pB[0],pB[1]); ctx.lineTo(pD[0],pD[1]); ctx.stroke();
+
+  dot(ctx, pO1[0], pO1[1], 6, '#fff', '#2563eb'); dot(ctx, pO2[0], pO2[1], 6, '#fff', '#ea580c');
+  dot(ctx, pA[0], pA[1], 6, '#2563eb', '#fff'); dot(ctx, pB[0], pB[1], 6, '#ea580c', '#fff');
+  dot(ctx, pD[0], pD[1], 6, '#7c3aed', '#fff'); dot(ctx, pF[0], pF[1], 7, '#db2777', '#fff');
+
+  lbl(ctx, 'O₁ (-a, 0)', pO1[0], pO1[1]+20, '#2563eb', 'center', true);
+  lbl(ctx, 'O₂ (+a, 0)', pO2[0], pO2[1]+20, '#ea580c', 'center', true);
+  lbl(ctx, 'A', pA[0]-12, pA[1]-10, '#2563eb', 'right', true);
+  lbl(ctx, 'B', pB[0]+12, pB[1]-10, '#ea580c', 'left', true);
+  lbl(ctx, 'D (两圆交点)', pD[0], pD[1]-15, '#7c3aed', 'center', true);
+  lbl(ctx, 'F (输出描迹点)', pF[0]+10, pF[1]+10, '#db2777', 'left', true);
+
+  document.getElementById('kin-status').textContent = `raw系实时值: e=${k.e.toFixed(2)}, ℓ=${k.ell.toFixed(2)}, h=${k.h.toFixed(2)} | F_world=(${k.Fw[0].toFixed(1)}, ${k.Fw[1].toFixed(1)}) mm`;
+}
+
+// 4) Comparison: OLD09 vs R50
+let cmpModel = OLD09, play2 = false;
+function drawCmp() {
+  const deg = parseFloat(document.getElementById('sl-th2').value);
+  document.getElementById('v-th2').textContent = `${deg.toFixed(1)}°`;
+  const k = solve(cmpModel, deg * Math.PI / 180);
+  const danger = k.effMin < 15, col = danger ? '#dc2626' : '#16a34a';
+
+  // Left canvas: triangle ABD
+  const W = 420, H = 300, ctx = hi(document.getElementById('cv-cmp-tri'), W, H);
+  ctx.clearRect(0, 0, W, H);
+  const isOld = cmpModel === OLD09;
+  const sc = isOld ? 82 : 27, ox = W*0.5, oy = isOld ? H*0.64 : H*0.78;
+  const toP = p => [ox + p[0]*sc, oy - p[1]*sc];
+  const pO1 = toP(k.O1), pO2 = toP(k.O2), pA = toP(k.A), pB = toP(k.B), pD = toP(k.D);
+
+  ctx.save(); ctx.fillStyle = danger ? 'rgba(220,38,38,0.25)' : 'rgba(22,163,74,0.16)';
+  ctx.strokeStyle = col; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(pA[0],pA[1]); ctx.lineTo(pB[0],pB[1]); ctx.lineTo(pD[0],pD[1]); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+  ctx.strokeStyle = '#2563eb'; ctx.beginPath(); ctx.moveTo(pO1[0],pO1[1]); ctx.lineTo(pA[0],pA[1]); ctx.stroke();
+  ctx.strokeStyle = '#ea580c'; ctx.beginPath(); ctx.moveTo(pO2[0],pO2[1]); ctx.lineTo(pB[0],pB[1]); ctx.stroke();
+  dot(ctx, pA[0],pA[1],5,'#2563eb','#fff'); dot(ctx, pB[0],pB[1],5,'#ea580c','#fff'); dot(ctx, pD[0],pD[1],6,col,'#fff');
+  lbl(ctx, `△ABD 形态：∠A=${k.angA.toFixed(1)}° ∠B=${k.angB.toFixed(1)}° ∠D=${k.angD.toFixed(2)}°`, 14, 18, col, 'left', true);
+
+  // Right canvas: trajectory overlay vs Booth c=0.85
+  const c2 = hi(document.getElementById('cv-cmp-path'), W, H);
+  c2.clearRect(0, 0, W, H);
+  const cx = W/2, cy = H/2, sp = 11.2;
+  c2.strokeStyle = '#e2e8f0'; c2.lineWidth = 1;
+  c2.beginPath(); c2.moveTo(14, cy); c2.lineTo(W-14, cy); c2.moveTo(cx, 14); c2.lineTo(cx, H-14); c2.stroke();
+  const bp = boothPts(0.85, 15.0, 120);
+  c2.strokeStyle = 'rgba(234,88,12,0.45)'; c2.lineWidth = 5;
+  c2.beginPath(); bp.forEach((p,i)=>i?c2.lineTo(cx+p[0]*sp,cy-p[1]*sp):c2.moveTo(cx+p[0]*sp,cy-p[1]*sp)); c2.stroke();
+  c2.strokeStyle = '#2563eb'; c2.lineWidth = 2.4;
+  c2.beginPath(); for(let i=0;i<=180;i++){const kk=solve(cmpModel,2*Math.PI*i/180); const x=cx+kk.Fw[0]*sp, y=cy-kk.Fw[1]*sp; i?c2.lineTo(x,y):c2.moveTo(x,y);} c2.stroke();
+  dot(c2, cx+k.Fw[0]*sp, cy-k.Fw[1]*sp, 6, '#db2777', '#fff');
+  lbl(c2, '轨迹叠合（橙：Booth目标 ｜ 蓝：机械实际）', 14, 18, '#334155', 'left', true);
+
+  document.getElementById('cmp-status').textContent =
+    `${cmpModel.name}｜当前最小有效内角 = ${k.effMin.toFixed(2)}° ` + (danger ? '⚠️ 死点拉直卡死！' : '✓ 饱满稳健，可流畅运转');
+}
+
+document.getElementById('sl-k').addEventListener('input', drawLiss);
+document.getElementById('sl-c').addEventListener('input', drawBooth);
+['sl-th','ck-circles','ck-uv'].forEach(id => document.getElementById(id).addEventListener('input', drawKin));
+document.getElementById('btn-play').addEventListener('click', () => play1 = !play1);
+
+document.getElementById('sl-th2').addEventListener('input', drawCmp);
+document.getElementById('btn-old').addEventListener('click', () => { cmpModel = OLD09; document.getElementById('btn-old').classList.add('active'); document.getElementById('btn-r50').classList.remove('active'); drawCmp(); });
+document.getElementById('btn-r50').addEventListener('click', () => { cmpModel = R50; document.getElementById('btn-r50').classList.add('active'); document.getElementById('btn-old').classList.remove('active'); drawCmp(); });
+document.getElementById('btn-dead').addEventListener('click', () => { play2 = false; document.getElementById('sl-th2').value = cmpModel.deadDeg; drawCmp(); });
+document.getElementById('btn-play2').addEventListener('click', () => play2 = !play2);
+
+function tick() {
+  if (play1) { const e = document.getElementById('sl-th'); e.value = (parseFloat(e.value) + 1.4) % 360; drawKin(); }
+  if (play2) { const e = document.getElementById('sl-th2'); e.value = (parseFloat(e.value) + 1.2) % 360; drawCmp(); }
+  requestAnimationFrame(tick);
+}
+// Scroll-spy for left jump buttons
+const navLinks = Array.from(document.querySelectorAll('.side-nav a'));
+const sections = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) {
+      const id = '#' + en.target.id;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === id));
+    }
+  });
+}, { rootMargin: '-18% 0px -65% 0px' });
+sections.forEach(s => io.observe(s));
+if (navLinks[0]) navLinks[0].classList.add('active');
+
+window.addEventListener('resize', () => { drawLiss(); drawBooth(); drawKin(); drawCmp(); });
+drawLiss(); drawBooth(); drawKin(); drawCmp();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
